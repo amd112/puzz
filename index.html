@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Speed puzzling</title>
+<style>
+:root{--bg:#f3f4f9;--card:#fff;--fg:#1f2333;--mute:#7b8095;--soft:#eef0f7;--a:#5b5bd6;--side:#1e1f36}
+@media(prefers-color-scheme:dark){:root{--bg:#12131c;--card:#1c1e2b;--fg:#eceef6;--mute:#9498ad;--soft:#272a3b;--a:#8484f0;--side:#0c0d14;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px}
+#app{display:flex;min-height:100vh}main{flex:1;min-width:0;padding:24px;max-width:1150px}h2{margin:0 0 16px}
+nav{width:200px;flex:none;background:var(--side);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+#tabs{display:flex;flex-direction:column;gap:4px}#tabs button{background:none;color:#b9bbd3;text-align:left}#tabs button.on{background:var(--a);color:#fff}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:0 0 16px;overflow-x:auto;box-shadow:0 2px 10px #0000000a}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.two .card{margin:0}
+input,select,button{font:inherit;padding:8px 12px;border:0;border-radius:8px;background:var(--soft);color:var(--fg)}
+.grid input,.grid select{width:100%;margin-top:4px}label{font-size:12px;color:var(--mute)}nav label{margin-top:auto;color:#b9bbd3}button{cursor:pointer}button.on{background:var(--a);color:#fff}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;text-align:left}tr:nth-child(even){background:var(--soft)}th{cursor:pointer;font-size:12px;color:var(--mute)}
+.kpi{color:var(--mute);font-size:12px}.big{font-size:28px;font-weight:700;color:var(--fg);margin:4px 0}img{width:40px;height:40px;object-fit:cover;border-radius:6px}#login{margin:40px auto;max-width:520px}[hidden]{display:none!important}
+@media(max-width:700px){#app{display:block}nav{width:auto;height:auto;position:static;padding:10px}#tabs{flex-direction:row;overflow-x:auto}main{padding:12px}.two{grid-template-columns:1fr}}
+.two>*,main>*{min-width:0}
+@media(max-width:700px){nav{position:sticky;top:0;z-index:5;gap:8px}nav b{display:none}#tabs button{white-space:nowrap;padding:8px 10px}nav label{margin:0}main{padding:10px}.card{padding:10px;border-radius:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}input,select,button{font-size:16px}#filters select{margin:0 4px 6px 0}td,th{padding:7px 5px;font-size:12px}.big{font-size:22px}}
+h3{margin:0 0 10px;font-size:15px}.stats{font-variant-numeric:tabular-nums}.stats th,.stats td{text-align:right}.stats th:first-child,.stats td:first-child{text-align:left}.stats tr:nth-child(even){background:none}.stats tr:hover td{background:var(--soft)}.stats span{background:var(--a);color:#fff;border-radius:99px;padding:3px 10px;font-weight:600}.best{color:#1f9d63;font-weight:700}.worst{color:#d4575b}
+@media(max-width:700px){.stats th,.stats td{padding:8px 3px;font-size:11px}.stats span{padding:2px 6px}}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}.wrap{flex-wrap:wrap}.checks{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.checks span{display:contents}
+#hits button{display:block;width:100%;text-align:left;margin-top:4px}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.dense td,.dense th{padding:3px 6px;font-size:12px;white-space:nowrap}.dense img{width:26px;height:26px}.dense button{padding:2px 6px}th{cursor:pointer}
+#lq{flex:1 0 220px}.dense td:nth-child(3){white-space:normal;min-width:150px}
+.checks.who{gap:8px;margin:14px 0}.who label{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:0 14px;height:36px;color:var(--fg);font-size:13px}.who input[type=number]{width:52px;height:28px;padding:2px 8px;background:var(--card)}
+.dense td:nth-child(3){min-width:240px;white-space:normal;font-weight:600}.dense td:nth-child(4){max-width:90px;white-space:normal;font-size:11px;line-height:1.3}.dense td:nth-child(5){max-width:80px;white-space:normal;font-size:11px}.dense img{width:56px;height:56px;cursor:zoom-in}
+#zoom{position:fixed;inset:0;background:#000c;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px;cursor:zoom-out;text-align:center}#zoom img{width:auto;height:auto;max-width:100%;max-height:80vh;object-fit:contain}
+.month td{vertical-align:top}.month small{display:block;color:var(--mute);font-size:11px}.month small.best{color:#1f9d63}.month small.worst{color:#d4575b}
+a{color:var(--a)}.dense td:first-child{width:64px;max-width:64px;overflow:hidden}.dense img{display:block;background:var(--soft)}
+</style></head><body>
+<p id="loginmsg"></p><form id="login" class="card" hidden><input name="email" type="email" placeholder="Email" required> <input name="password" type="password" placeholder="Password" required> <button>Sign in</button></form>
+<div id="app" hidden><nav><b>🧩 Speed puzzling</b><div id="tabs"></div></nav><main><p id="msg" style="color:var(--mute)"></p><h2 id="title"></h2>
+<div id="filters" class="card"><p id="groups"></p><select id="who"></select> <select id="pc"></select> <label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <label id="firstL"><input type="checkbox" id="first" checked> First attempts only</label></div>
+<div id="view"></div>
+<div id="logpage"><form id="f">
+<div class="card"><h3>1. The puzzle</h3><input type="hidden" name="pid"><div class="row"><input id="find" placeholder="Search your puzzles by name or brand" autocomplete="off"><button type="button" id="newbtn">+ New puzzle</button></div><div id="hits"></div><p id="picked"></p>
+<div id="new" hidden><div class="grid"><label>Name<input name="name"></label><label>Brand<input name="brand"></label><label>Pieces<input name="pieces" type="number" min="1"></label><label>MSP link<input name="link" type="url"></label><label>Upload photo<input name="photo" type="file" accept="image/*"></label><label>or photo link<input name="photourl" type="url"></label></div>
+<p><b>MSP stats</b></p><div class="grid three"><label>Solo median<input name="solo_median" placeholder="h:mm:ss"></label><label>Solo times recorded<input name="solo_count" type="number" min="0"></label><label>Pair median<input name="pair_median" placeholder="h:mm:ss"></label><label>Pair times recorded<input name="pair_count" type="number" min="0"></label><label>Team median<input name="team_median" placeholder="h:mm:ss"></label><label>Team times recorded<input name="team_count" type="number" min="0"></label></div><p><b>Tags</b></p><div id="tags" class="checks"></div><p><button type="button" id="savep" class="on">Save puzzle</button> <span id="saved"></span></p></div></div>
+<div class="card"><h3>2. This solve</h3><div class="grid"><label>Date<input name="date" type="date" required></label><label>Hour started<select name="start"><option value="">–</option><option value="06:00">6 am</option><option value="07:00">7 am</option><option value="08:00">8 am</option><option value="09:00">9 am</option><option value="10:00">10 am</option><option value="11:00">11 am</option><option value="12:00">12 pm</option><option value="13:00">1 pm</option><option value="14:00">2 pm</option><option value="15:00">3 pm</option><option value="16:00">4 pm</option><option value="17:00">5 pm</option><option value="18:00">6 pm</option><option value="19:00">7 pm</option><option value="20:00">8 pm</option><option value="21:00">9 pm</option><option value="22:00">10 pm</option><option value="23:00">11 pm</option><option value="00:00">12 am</option><option value="01:00">1 am</option><option value="02:00">2 am</option><option value="03:00">3 am</option><option value="04:00">4 am</option><option value="05:00">5 am</option></select></label><label>Time taken (h:mm:ss)<input name="time" required></label></div>
+<div class="checks who"><span id="people"></span><label class="chip">Guests <input name="guests" type="number" min="0" value="0"></label></div>
+<div class="grid"><label>Where<select name="place"><option>Home</option><option>Event</option></select></label><label>Music<select name="music"><option value="">–</option><option>none</option><option>abp</option><option>anne bp</option><option>other</option></select></label><label>Sorting<select name="sorting"><option value="">–</option><option>full</option><option>color</option><option>as needed</option><option>other</option></select></label><label>Notes<input name="notes"></label></div>
+<p><button class="on">Save solve</button> <button type="reset">Clear</button></p></div></form>
+<div class="card"><h3>History</h3><div class="row wrap"><input id="lq" placeholder="Search puzzle or brand"><select id="lg"></select><select id="lw"></select><select id="lp"></select><label>From <input type="date" id="lf"></label><label>To <input type="date" id="lt"></label></div><div id="history" style="overflow-x:auto"></div></div>
+<div class="card">Import CSV <input type="file" id="csv" accept=".csv"> <button id="backup">Download backup (CSV)</button></div></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_="",KEY=""; // paste Supabase URL and publishable key
+const PEOPLE=["Anne","Camilla","Michaela","Roan","Sara","Shade"],CATS=["Solo","Pair","Team of 3","Team of 4+"],PAGES=["Progress","Factors","Repeats","Predict","Log"];
+// Overall medians by piece count: [solo, pair, team]
+const MED={100:["0:8:48","0:6:54"],200:["0:21:33","0:13:27"],300:["0:38:19","0:28:42","0:22:01"],500:["1:04:00","0:44:49","0:38:52"],1000:["3:14:00","1:46:00","1:05:00"]};
+const TAGS=["busy","landscape","photo","photorealistic","painting","gradient","irregular pieces","collage","cartoon","shaded illustration","texture","clear segments","low contrast","repeating pattern","text heavy","sky water snow"],G=["solo","pair","team"],col=t=>t.replace(/ /g,"_"),grp=n=>G[Math.min(n,3)-1];
+const DIFF=["Extra easy","Easy","Typical","Hard","Extra hard"],dc=d=>d<.8?0:d<.92?1:d<=1.08?2:d<=1.25?3:4;
+const block=n=>[100,200,300,500,1000].reduce((a,b)=>Math.abs(Math.log(n/b))<Math.abs(Math.log(n/a))?b:a);
+const $=s=>document.querySelector(s),f=$("#f"),db=URL_&&KEY?supabase.createClient(URL_,KEY):null;
+let items=[],page="Progress",cat=1,charts=[],editing=null,pw="Anne",pt=0,metric="Performance ratio",xaxis="Date",gap="Any";
+const of=k=>items.filter(i=>i.kind===k),uid=()=>crypto.randomUUID();
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const secs=t=>{if(!t)return null;const p=String(t).trim().split(":").map(Number);return p.length>1&&p.every(n=>n>=0)?p.reduce((a,n)=>a*60+n,0):NaN};
+const hms=s=>s?Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(Math.round(s)%60).padStart(2,"0"):"";
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,pct=v=>v==null?"–":(v>0?"+":"")+v.toFixed(0)+"%";
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+function normalize(){const P={};of("puzzle").forEach(p=>{p.med=p.med||{};p.cnt=p.cnt||{};p.tags=p.tags||[];P[p.id]=p});
+ of("solve").forEach(s=>{s.people=s.people.map(p=>p==="Me"?"Anne":p);const p=P[s.pid],g=grp(s.people.length+s.guests);if(p&&s.median){p.med[g]=s.median;if(s.count)p.cnt[g]=s.count}delete s.median;delete s.count})}
+const short=t=>t?String(t).slice(0,5):"";
+const fromP=r=>({id:r.puzzle_id,kind:"puzzle",name:r.name,brand:r.brand||"",pieces:r.pieces,link:r.msp_link||"",photo:r.photo_url||"",med:Object.fromEntries(G.map(g=>[g,secs(r[g+"_median"])])),cnt:Object.fromEntries(G.map(g=>[g,r[g+"_count"]])),tags:TAGS.filter(t=>r[col(t)])});
+const toP=p=>({puzzle_id:p.id,name:p.name,brand:p.brand,pieces:p.pieces,msp_link:p.link||null,photo_url:p.photo||null,...Object.fromEntries(G.flatMap(g=>[[g+"_median",p.med[g]?hms(p.med[g]):null],[g+"_count",p.cnt[g]??null]])),...Object.fromEntries(TAGS.map(t=>[col(t),p.tags.includes(t)]))});
+const fromS=r=>({id:r.solve_id,kind:"solve",pid:r.puzzle_id,date:r.date,start:short(r.start_time),seconds:secs(r.time),people:PEOPLE.filter(p=>r[p.toLowerCase()]),guests:r.guests,place:r.place==="event"?"Event":"Home",music:r.music,sorting:r.sorting,attempt:r.attempt_before,streak:r.in_a_row,notes:r.notes});
+const toS=s=>({puzzle_id:s.pid,date:s.date,start_time:s.start||null,time:hms(s.seconds),...Object.fromEntries(PEOPLE.map(p=>[p.toLowerCase(),s.people.includes(p)])),guests:s.guests,place:(s.place||"Home").toLowerCase(),music:s.music||null,sorting:s.sorting||null,attempt_before:s.attempt||null,in_a_row:s.streak||null,notes:s.notes||null});
+async function load(){
+ {const next=[];for(const[table,key,from]of[["puzzles","puzzle_id",fromP],["solve_log","solve_id",fromS]])for(let i=0;;i+=1000){const{data,error}=await db.from(table).select("*").order(key).range(i,i+999);if(error)return $("#msg").textContent=error.message;next.push(...data.map(from));if(data.length<1000)break}items=next}
+
+ normalize();render()}
+async function put(list){
+ const P=list.filter(x=>x.kind==="puzzle").map(toP),S=list.filter(x=>x.kind==="solve"),old=S.filter(x=>typeof x.id==="number").map(x=>({solve_id:x.id,...toS(x)})),add=S.filter(x=>typeof x.id!=="number").map(toS);
+ for(const[rows,run]of[[P,r=>db.from("puzzles").upsert(r)],[old,r=>db.from("solve_log").upsert(r)],[add,r=>db.from("solve_log").insert(r)]])if(rows.length){const{error}=await run(rows);if(error){alert(error.message);return false}}
+ await load();return true}
+async function del(id){if(!confirm("Delete this solve?"))return;
+ const{error}=await db.from("solve_log").delete().eq("solve_id",id);if(error)return alert(error.message);load()}
+function solves(){
+ const P=Object.fromEntries(of("puzzle").map(p=>[p.id,p])),done={};
+ return of("solve").sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||""))).map(s=>{
+  const q=P[s.pid]||{},p={...q,actual:q.pieces,pieces:block(q.pieces)},size=s.people.length+s.guests,c=Math.min(size,4)-1;
+  const n=s.attempt||1+Math.max(0,...s.people.map(w=>done[w+s.pid]||0));s.people.forEach(w=>done[w+s.pid]=n);
+  const bench=secs(MED[p.pieces]?.[Math.min(c,2)])*p.actual/p.pieces,median=p.med?.[grp(size)]||null,count=p.cnt?.[grp(size)]||0;
+  return{...s,p,size,c,n,median,count,score:median?median/s.seconds*100:null,ppm:p.actual*60/s.seconds,diff:median&&bench&&count?1+(median/bench-1)*count/(count+10):null}})}
+// Each person's history: warm-up, break, practice count, and performance against their own last 10 in the same group size
+function mine(who=$("#who").value){
+ if(who==="All"){const u=new Map();PEOPLE.forEach(p=>mine(p).forEach(s=>u.has(s.id)||u.set(s.id,s)));return[...u.values()].sort((a,b)=>a.date.localeCompare(b.date))}
+ let total=0,prev=null,streak=0,last=null;const at=o=>o.start?+new Date(o.date+"T"+o.start):null;
+ const all=solves().filter(s=>s.people.includes(who));
+ const adjust=s=>{const h=all.slice(0,all.indexOf(s)).filter(o=>o.c===s.c&&o.n===1&&o.score),L=o=>Math.log(o.score/100),m=avg(h.map(L));
+  const off=z=>{const same=h.filter(o=>o.p.pieces===z);return same.reduce((t,o)=>t+L(o)-m,0)/(same.length+3)},A=o=>L(o)-off(o.p.pieces);
+  return{adj:(Math.exp(A(s))-1)*100,delta:h.length<3?null:(Math.exp(A(s)-avg(h.slice(-20).map(A)))-1)*100}};
+ const seen={};
+ return all.map(s=>{
+  const brk=prev?days(prev,s.date):null;const a=at(s),b=last&&at(last),near=last&&(a&&b?a-(b+last.seconds*1000)<=36e5:brk===0);streak=s.streak||(near?streak+1:1);prev=s.date;last=s;
+  const z=s.score?adjust(s):{adj:null,delta:null},since=seen[s.pid]?days(seen[s.pid],s.date):null;seen[s.pid]=s.date;
+  return{...s,total:++total,warm:streak,since,brk,...z}})}
+const inFilter=s=>s.c===cat&&($("#pc").value==="All"||s.p.pieces==$("#pc").value)&&(!$("#from").value||s.date>=$("#from").value)&&(!$("#to").value||s.date<=$("#to").value);
+const card=(t,v,sub="")=>`<div class="card kpi">${t}<div class="big">${v}</div><small>${sub}</small></div>`;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+Chart.defaults.color=css("--mute");if(innerWidth<700){Chart.defaults.font.size=10}Chart.defaults.borderColor=css("--soft");Chart.defaults.font.family="Inter,system-ui,sans-serif";
+Object.assign(Chart.defaults.plugins.legend,{position:"top",align:"end"});Object.assign(Chart.defaults.plugins.legend.labels,{usePointStyle:true,pointStyle:"circle",boxWidth:8,boxHeight:8,padding:18});
+Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:"#1e1f36",padding:10,cornerRadius:8});
+Object.assign(Chart.defaults.plugins.title,{align:"start",color:css("--fg"),font:{size:14,weight:"bold"},padding:{bottom:14}});
+Chart.register({id:"marks",beforeDatasetsDraw(c,_,o){const x=c.ctx,A=c.chartArea,S=c.scales;x.save();
+ if(o.zero){const h=o.zero==="x",z=Math.max(h?A.left:A.top,Math.min(h?A.right:A.bottom,S[o.zero].getPixelForValue(0))),box=(col,l,t,r,b)=>{x.fillStyle=col;x.fillRect(l,t,r-l,b-t)},G="#22a86b17",R="#e5484d14";
+  if(h){box(R,A.left,A.top,z,A.bottom);box(G,z,A.top,A.right,A.bottom);box("#9498ad",z-1,A.top,z+1,A.bottom)}else{box(G,A.left,A.top,A.right,z);box(R,A.left,z,A.right,A.bottom);box("#9498ad",A.left,z-1,A.right,z+1)}
+  x.font="11px sans-serif";x.fillStyle="#9498ad";x.fillText(h?"← worse":"▲ better",A.left+4,A.top+11);x.textAlign=h?"right":"left";x.fillText(h?"better →":"▼ worse",h?A.right-4:A.left+4,h?A.top+11:A.bottom-4)}
+ if(o.better){x.font="11px sans-serif";x.fillStyle="#7b8095";x.textAlign="left";const up=o.better==="up";x.fillText(up?"▲ better":"▲ worse",A.left+4,A.top+11);x.fillText(up?"▼ worse":"▼ better",A.left+4,A.bottom-4)}
+ (o.whisk||[]).forEach((w,i)=>{if(!w)return;const y=S.y.getPixelForValue(i),a=S.x.getPixelForValue(w[0]),b=S.x.getPixelForValue(w[1]);x.strokeStyle="#7b8095";x.lineWidth=2;x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.moveTo(a,y-6);x.lineTo(a,y+6);x.moveTo(b,y-6);x.lineTo(b,y+6);x.stroke()});x.restore()}});
+// one row per group: average dot with a whisker
+const ranked=rows=>rows.sort((a,b)=>(b.e??-1e9)-(a.e??-1e9));
+function whisk(parent,title,xTitle,rows,line){
+ chart(parent,{type:"scatter",data:{datasets:[{label:"Median",data:rows.map((r,i)=>({x:r.e,y:i})),pointRadius:7,backgroundColor:rows.map(r=>r.faded?"#9498ad":"#5b5bd6"),order:0},{label:"Each solve",data:rows.flatMap((r,i)=>(r.pts||[]).map(v=>({x:v,y:i+.22}))),pointRadius:2.5,backgroundColor:"#9498ad88",order:1},...(line?[{type:"line",label:"Fit",data:line,borderColor:"#f2784b",borderWidth:2,pointRadius:0,indexAxis:"y",order:2}]:[])]},
+  options:{plugins:{marks:{zero:"x",whisk:rows.map(r=>r.w)},title:{display:true,text:title},legend:{display:false},tooltip:{callbacks:{label:c=>(c.raw.x>0?"+":"")+c.raw.x.toFixed(0)+"%"}}},scales:{x:{title:{display:true,text:xTitle},grace:"8%",suggestedMin:-5,suggestedMax:5},y:{reverse:true,min:-.5,max:rows.length-.5,grid:{display:false},afterBuildTicks:a=>a.ticks=rows.map((_,i)=>({value:i})),ticks:{autoSkip:false,callback:v=>rows[v]?.l}}}}})}
+const linfit=pts=>{if(pts.length<3)return null;const mx=avg(pts.map(p=>p.x)),my=avg(pts.map(p=>p.y)),v=pts.reduce((a,p)=>a+(p.x-mx)**2,0);if(!v)return null;const b=pts.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/v;return x=>my+b*(x-mx)};
+const stat=(l,v)=>{const q=[...v].sort((a,b)=>a-b),at=p=>{const i=(q.length-1)*p,k=Math.floor(i);return q[k]+(q[Math.ceil(i)]-q[k])*(i-k)};return{l:l+" (n="+v.length+")",e:v.length?at(.5):null,w:v.length>2?[at(.25),at(.75)]:null,pts:v,faded:v.length<5}};
+function chart(parent,cfg){const d=document.createElement("div");d.className="card";d.innerHTML="<div style='height:"+(page==="Progress"?340:page==="Predict"?820:260)+"px'><canvas></canvas></div>";parent.append(d);charts.push(new Chart(d.querySelector("canvas"),{...cfg,options:{maintainAspectRatio:false,...cfg.options}}))}
+const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
+function monthly(list){
+ const months={};list.forEach(s=>(months[s.date.slice(0,7)]=months[s.date.slice(0,7)]||[]).push(s));
+ const keys=Object.keys(months).sort().reverse(),SZ=[100,200,300,500,1000],mid=a=>{const q=[...a].sort((x,y)=>x-y),n=q.length;return n?(q[Math.floor((n-1)/2)]+q[Math.floor(n/2)])/2:null};
+ const note=(x,unit)=>x==null?"":`<small class="${x<0?"worst":"best"}">${x<0?"▼":"▲"} ${Math.abs(x).toFixed(0)}${unit}</small>`;
+ const stats=m=>{const a=months[m]||[];return{a,ppm:avg(a.map(s=>s.ppm)),perf:mid(a.filter(s=>s.score).map(s=>s.score-100)),size:SZ.map(z=>avg(a.filter(s=>s.p.pieces===z).map(s=>s.seconds)))}};
+ const rows=keys.map((m,i)=>{const n=stats(m),older=keys.slice(i+1).map(stats),p=older[0];
+  return`<tr><td data-sort="${m}"><b>${new Date(m+"-15").toLocaleDateString("en-US",{month:"short",year:"numeric"})}</b><td>${n.a.length}<small>${n.a.reduce((x,s)=>x+s.p.actual,0).toLocaleString()} pc · ${(n.a.reduce((x,s)=>x+s.seconds,0)/3600).toFixed(1)} h</small><td>${n.ppm.toFixed(2)}${note(p?(n.ppm/p.ppm-1)*100:null,"%")}<td>${n.perf==null?"–":pct(n.perf)}${note(p&&n.perf!=null&&p.perf!=null?n.perf-p.perf:null," pts")}`+n.size.map((t,k)=>{const was=older.find(o=>o.size[k])?.size[k];return`<td>${t?hms(t)+note(was?(1-t/was)*100:null,"%"):"–"}`}).join("")});
+ return`<div class="card"><h3>Month by month</h3><small>▲ better and ▼ worse than the previous month with data. Times are averages by puzzle size.</small><table class="stats month"><tr>${["Month","Puzzles","PPM","Performance",...SZ.map(z=>z+" pc")].map(h=>"<th>"+h).join("")}</tr>${rows.join("")||'<tr><td colspan="9">No solves yet'}</table></div>`}
+function extras(list){
+ const tb=(title,note,head,rows)=>`<div class="card"><h3>${title}</h3><small>${note}</small><table class="stats"><tr>${head.map(h=>"<th>"+h).join("")}</tr>${rows.join("")||`<tr><td colspan="${head.length}">Not enough solves yet`}</table></div>`;
+ const sizes=[...new Set(list.map(s=>s.p.pieces))].sort((a,b)=>a-b),mid=a=>{const q=[...a].sort((x,y)=>x-y),n=q.length;return(q[Math.floor((n-1)/2)]+q[Math.floor(n/2)])/2};
+ const gain=x=>`<td class="${x<0?"worst":"best"}">${pct(x)}`;
+ const same=sizes.flatMap(z=>{const a=list.filter(s=>s.p.pieces===z),k=Math.min(5,Math.floor(a.length/2));if(!k)return[`<tr><td><span>${z}</span><td colspan="4">Needs at least 2 solves`];const e=mid(a.slice(0,k).map(s=>s.seconds)),l=mid(a.slice(-k).map(s=>s.seconds));return[`<tr><td><span>${z}</span><td>${k}<td>${hms(e)}<td>${hms(l)}${gain((1-l/e)*100)}`]});
+ const best={},pbs=[];list.forEach(s=>{const z=s.p.pieces;if(best[z]&&s.seconds<best[z])pbs.push({s,was:best[z]});if(!best[z]||s.seconds<best[z])best[z]=s.seconds});
+ const months={};list.forEach(s=>(months[s.date.slice(0,7)]=months[s.date.slice(0,7)]||[]).push(s));
+ return tb("Same size, then and now","Median time of your earliest and latest solves at each size (up to 5 each). + is faster. Treat rows with only 1 or 2 solves each as anecdotes.",["Pieces","Solves each","Earliest","Latest","Time saved"],same)
+ +tb("Recent personal bests","Each time you beat your previous best for a size.",["Date","Puzzle","Pieces","Time","Faster by"],pbs.reverse().slice(0,6).map(({s,was})=>`<tr><td>${esc(s.date)}<td>${esc(s.p.name)}<td>${esc(s.p.actual)}<td>${hms(s.seconds)}<td class="best">${hms(was-s.seconds)}`))
+}
+function progress(v,list){
+ const P=s=>metric==="Adjusted ratio"?s.adj:s.score-100,kind=metric==="Adjusted ratio"?"Adjusted ratio":"Performance ratio";
+ const last=list.filter(s=>s.score).slice(-20),d=list.map(s=>s.delta).filter(x=>x!=null);
+ const sc=list.filter(s=>s.score).map(s=>P(s)+100),recent=sc.length>=20?pct((avg(sc.slice(-10))/avg(sc.slice(-20,-10))-1)*100):"–";
+ v.innerHTML=`<div class="grid">${card(kind,pct(last.length?avg(last.map(P)):null),"vs median, + faster, last 20")}${card("Last 10 solves",recent,"performance change; + is faster")}${card("Consistency",d.length?"±"+Math.sqrt(avg(d.map(x=>x*x))).toFixed(0)+"%":"–","adjusted performance swing; lower is steadier")}${card("Puzzles",list.length)}</div>
+ <p>${sel("metric",["Performance ratio","Adjusted ratio","PPM","Minutes"],metric)} by ${sel("xaxis",["Date","Puzzles done"],xaxis)}</p><div id="c"></div>${monthly(list)}<div class="card"><h3>Times by size</h3><table class="stats"><tr><th>Pieces<th>Solves<th>Average<th>Median<th>Best<th>Worst</tr>${[...new Set(list.map(s=>s.p.pieces))].sort((a,b)=>a-b).map(z=>{const t=list.filter(s=>s.p.pieces===z).map(s=>s.seconds).sort((a,b)=>a-b),n=t.length;return`<tr><td><span>${z}</span><td>${n}<td>${hms(avg(t))}<td>${hms((t[Math.floor((n-1)/2)]+t[Math.floor(n/2)])/2)}<td class="best">${hms(t[0])}<td class="worst">${hms(t[n-1])}`}).join("")||"<tr><td colspan=6>No solves match these filters"}</table></div>${extras(list)}`;
+ const get=s=>metric==="PPM"?s.ppm:metric==="Minutes"?s.seconds/60:metric==="Performance ratio"?s.score&&s.score-100:s.adj,date=xaxis==="Date";
+ const pts=list.filter(s=>get(s)!=null).map(s=>({x:date?+new Date(s.date+"T12:00"):s.total,y:get(s)}));
+ const used=list.filter(s=>get(s)!=null),g=used.length>=8&&(metric!=="Minutes"||$("#pc").value!=="All")&&linfit(used.map(s=>({x:Math.log(s.total),y:get(s)})));
+ const roll=g?used.map((s,i)=>({x:pts[i].x,y:g(Math.log(s.total))})):[];
+ const weekly=!list.length||days(list[0].date,list[list.length-1].date)<183;
+ const startOf=d=>{const x=new Date(d+"T00:00");if(weekly)x.setDate(x.getDate()-(x.getDay()+6)%7);else x.setDate(1);return x};
+ const next=x=>{const y=new Date(x);if(weekly)y.setDate(y.getDate()+7);else y.setMonth(y.getMonth()+1);return y};
+ const shown=list.filter(s=>get(s)!=null),bars=[];
+ if(shown.length)for(let t=startOf(shown[0].date);t<=new Date(shown[shown.length-1].date+"T12:00");t=next(t)){const e=next(t),n=shown.filter(s=>+startOf(s.date)===+t).length;bars.push({x:+t,y:n},{x:e-1,y:n})}
+ chart($("#c"),{type:"scatter",data:{datasets:[{label:"Each solve",data:pts,backgroundColor:"#5b5bd680",borderWidth:0,pointRadius:5,order:1},{type:"line",label:"Trend (log curve)",data:roll,pointRadius:0,borderColor:"#f2784b",backgroundColor:"#f2784b",borderWidth:3,tension:.35,order:0},...(date?[{type:"line",fill:true,pointRadius:0,borderWidth:0,label:weekly?"Puzzles per week (right axis)":"Puzzles per month (right axis)",data:bars,yAxisID:"n",backgroundColor:"#9498ad2e",order:2}]:[])]},options:{plugins:{marks:{zero:metric.endsWith("ratio")?"y":null,better:metric.endsWith("ratio")?null:metric==="Minutes"?"down":"up"}},scales:{x:date?{type:"time",time:{unit:weekly?"week":"month",displayFormats:{week:"MMM d",month:"MMM yy"}},ticks:{maxRotation:0,autoSkipPadding:24,maxTicksLimit:innerWidth<700?4:8},grid:{display:false},title:{display:true,text:"Date"}}:{type:"linear",title:{display:true,text:"Puzzles done"}},y:{position:"left",title:{display:true,text:metric==="Performance ratio"?"Performance ratio vs median % (+ faster)":metric==="Adjusted ratio"?"Size-adjusted performance vs median % (+ faster)":metric==="PPM"?"PPM (higher is better)":"Minutes (lower is better)"}},...(date?{n:{position:"right",min:0,suggestedMax:Math.max(4,...bars.map(b=>b.y))*3,title:{display:true,text:"Puzzles"},grid:{display:false}}}:{})}}});
+ $("#metric").onchange=e=>{metric=e.target.value;render()};$("#xaxis").onchange=e=>{xaxis=e.target.value;render()}}
+function factors(v,list){
+ v.innerHTML="<p><b>Metric: size-adjusted performance vs your recent level.</b> MSP median ÷ your time, with your usual edge or deficit at that size removed, compared with your previous 20 first attempts. <b>+ is good (faster than usual), − is worse (slower).</b> Big dot = median, whisker = middle half of solves, small dots = each solve, grey = under 5.</p><div class='two' id='c'></div>";
+ const use=list.filter(s=>s.delta!=null);
+ const panel=(title,key,order,rank)=>{const g={};use.forEach(s=>[].concat(key(s)??[]).forEach(k=>(g[k]=g[k]||[]).push(s.delta)));
+  const k=order||Object.keys(g).sort();
+  whisk($("#c"),title,"Size-adjusted performance vs your recent level (%)",(rank?ranked:x=>x)(k.map(x=>stat(x,g[x]||[]))))};
+ const SIZES=[...new Set([100,200,300,500,1000,...of("puzzle").map(p=>block(p.pieces))])].sort((a,b)=>a-b);
+ panel("Warm-up (puzzle # in a row)",s=>s.warm>3?"4th+":["1st","2nd","3rd"][s.warm-1],["1st","2nd","3rd","4th+"]);
+ panel("Time of day",s=>s.start?(s.start<"12"?"Morning":s.start<"17"?"Afternoon":s.start<"21"?"Evening":"Night"):null,["Morning","Afternoon","Evening","Night"]);
+ const BR=["Same day","Prior day","1 day break","2–3 day break","4–5 day break","6+ day break"];
+ panel("Break since last puzzle",s=>s.brk==null?null:BR[s.brk<3?s.brk:s.brk<5?3:s.brk<7?4:5],BR);
+ panel("Difficulty",s=>s.diff==null?null:DIFF[dc(s.diff)],DIFF);
+ whisk($("#c"),"Piece count (NOT size-adjusted)","Performance ratio vs median % (+ faster)",SIZES.map(z=>stat(z+" pc",list.filter(s=>s.p.pieces===z&&s.score).map(s=>s.score-100))));panel("Brand",s=>s.p.brand||null,[...new Set(of("puzzle").map(p=>p.brand).filter(Boolean))].sort(),true);
+ panel("Teammates",s=>[...s.people.filter(p=>p!==$("#who").value),...(s.guests?["With guests"]:[])],[...PEOPLE.filter(p=>p!==$("#who").value),"With guests"]);panel("Home vs event",s=>s.place,["Home","Event"]);panel("Type of puzzle (tags)",s=>s.p.tags,TAGS,true);panel("Music",s=>s.music||null,["none","abp","anne bp","other"]);panel("Sorting strategy",s=>s.sorting||null,["full","color","as needed","other"]);
+ const pts=list.filter(s=>s.start&&s.adj!=null).map(s=>({x:+s.start.slice(0,2),y:s.adj,n:s.p.name})),hours=[...new Set(pts.map(p=>p.x))].sort((a,b)=>a-b),clock=h=>(h%12||12)+(h<12?" am":" pm");
+ chart(v,{type:"scatter",data:{datasets:[{label:"Median for the hour",data:hours.map(h=>({x:h,y:stat("",pts.filter(p=>p.x===h).map(p=>p.y)).e})),pointRadius:8,backgroundColor:"#5b5bd6"},{label:"Each solve",data:pts,pointRadius:3.5,backgroundColor:"#9498ad99"}]},options:{plugins:{marks:{zero:"y"},title:{display:true,text:"Performance ratio by time of day (size-adjusted)"},tooltip:{callbacks:{label:c=>(c.raw.n||"Median")+", "+clock(c.raw.x)+": "+c.raw.y.toFixed(0)+"%"}}},scales:{x:{suggestedMin:6,suggestedMax:24,ticks:{stepSize:2,callback:h=>clock(h%24)},title:{display:true,text:"Hour started"}},y:{grace:"8%",title:{display:true,text:"Size-adjusted performance vs median % (+ better)"}}}}})}
+function repeats(v){
+ const g={};mine().filter(inFilter).forEach(s=>(g[s.pid+"|"+s.size]=g[s.pid+"|"+s.size]||[]).push(s));
+ const fits=d=>gap==="Any"||(gap==="Within 7 days"?d<=7:gap==="8–30 days"?d>7&&d<=30:d>30);
+ const sets=Object.values(g).filter(a=>a[0].n===1&&a[1]&&fits(days(a[0].date,a[1].date)));
+ const second=sets.map(a=>(1-a[1].seconds/a[0].seconds)*100);
+ const pairs=sets.flatMap(a=>a.slice(1).map((s,i)=>({s,prev:a[i],first:a[0],k:i+2,saved:(1-s.seconds/a[i].seconds)*100,total:(1-s.seconds/a[0].seconds)*100,gap:s.since})));
+ v.innerHTML=`<p><b>Metric: % time saved on the same puzzle.</b> + means you were faster (good), − means slower.</p><p>Days between attempts 1 and 2: ${sel("gap",["Any","Within 7 days","8–30 days","Over 30 days"],gap)}</p><div class="grid">${card("Saved on attempt 2",second.length?avg(second).toFixed(0)+"%":"–","average")}${card("Puzzles repeated",sets.length)}${card("Best single gain",pairs.length?Math.max(...pairs.map(p=>p.saved)).toFixed(0)+"%":"–","vs previous attempt")}</div><div class="two" id="c"></div><div class="card" id="t"></div>`;
+ $("#gap").onchange=e=>{gap=e.target.value;render()};
+ const P="%",axis=t=>({title:{display:true,text:t}}),head=t=>({display:true,text:t});
+ const KINDS=[["2nd",2,"#8fd8e8"],["3rd",3,"#3fa7d6"],["4th",4,"#3d68cc"],["5th or later",5,"#2f2383"]];
+ const scatter=(title,xt,yt,x,y,curve)=>{const all=pairs.filter(p=>x(p)!=null).map(p=>({x:x(p),y:y(p),k:Math.min(p.k,5),n:p.s.p.name}));let line=[];
+  if(curve)line=curve;else{const g=linfit(all);if(g){const xs=all.map(p=>p.x),lo=Math.min(...xs),hi=Math.max(...xs);line=[{x:lo,y:g(lo)},{x:hi,y:g(hi)}]}}
+  chart($("#c"),{type:"scatter",data:{datasets:[...KINDS.map(([label,k,color])=>({label,backgroundColor:color,pointRadius:5,data:all.filter(p=>p.k===k)})),{type:"line",label:"Fit",borderColor:"#f2784b",backgroundColor:"#f2784b",pointRadius:0,data:line}]},options:{plugins:{marks:{zero:"y"},title:head(title),tooltip:{callbacks:{label:c=>(c.raw.n||"Fit")+": "+c.raw.y.toFixed(0)+"%"}}},scales:{x:axis(xt),y:{...axis(yt),suggestedMin:-10,suggestedMax:20,grace:"8%"}}}})};
+ scatter("Does waiting longer cost you?","Days since previous attempt","% saved vs previous (+ faster)",p=>p.gap,p=>p.saved);
+ scatter("Do slow first tries gain more?","Attempt 1 size-adjusted performance % (+ faster)","% saved vs previous (+ faster)",p=>p.first.adj,p=>p.saved);
+ const top=Math.max(5,...pairs.map(p=>p.k)),den=pairs.reduce((t,p)=>t+Math.log(p.k)**2,0),A=den?pairs.reduce((t,p)=>t+p.total*Math.log(p.k),0)/den:null;
+ scatter("Learning curve","Attempt","% saved vs attempt 1 (+ faster)",p=>p.k,p=>p.total,A==null?[]:Array.from({length:(top-1)*10+1},(_,i)=>({x:1+i/10,y:A*Math.log(1+i/10)})));
+ const saved="% time saved vs attempt 1 (+ is faster)";
+ const group=(title,key,order,rank)=>{const g={};pairs.filter(p=>p.k===2).forEach(p=>[].concat(key(p)??[]).forEach(k=>(g[k]=g[k]||[]).push(p.total)));whisk($("#c"),title,saved,(rank?ranked:x=>x)(order.map(k=>stat(k,g[k]||[]))))};
+ const sizes=[...new Set([100,200,300,500,1000,...of("puzzle").map(p=>block(p.pieces))])].sort((a,b)=>a-b).map(n=>n+" pc");
+ group("Attempt 2 gain by piece count",p=>p.s.p.pieces+" pc",sizes);
+ group("Attempt 2 gain by difficulty",p=>p.s.diff==null?null:DIFF[dc(p.s.diff)],DIFF);
+ group("Attempt 2 gain by brand",p=>p.s.p.brand||null,[...new Set(of("puzzle").map(p=>p.brand).filter(Boolean))].sort(),true);
+ group("Attempt 2 gain by type of puzzle",p=>p.s.p.tags,TAGS,true);
+ $("#t").innerHTML="<h3>Repeat times</h3><small>Best time is highlighted. Improvement is first to best.</small><table class='stats dense'><tr><th>Puzzle<th>Pieces<th>1st<th>2nd<th>3rd<th>4th<th>5th<th>Latest<th>Improvement<th>Saved<th>Attempts<th>Days, first to latest</tr>"+sets.map(a=>{const t=a.map(s=>s.seconds),best=Math.min(...t);return`<tr><td>${esc(a[0].p.name)}<td>${a[0].p.actual}`+[0,1,2,3,4].map(i=>`<td class="${t[i]===best?"best":""}">${t[i]?hms(t[i]):"–"}`).join("")+`<td>${hms(t[t.length-1])}<td>${((1-best/t[0])*100).toFixed(0)}%<td>${best<t[0]?hms(t[0]-best):"–"}<td>${a.length}<td>${days(a[0].date,a[a.length-1].date)}`}).join("")+"</table>"}
+// Ridge regression on log(your time / puzzle median)
+const TOD=t=>!t?"Unknown time":t<"12"?"Morning":t<"17"?"Afternoon":t<"21"?"Evening":"Night";
+const FEATS=[...PEOPLE.map(p=>["With "+p,r=>+r.people.includes(p)]),["Each guest",r=>r.guests],["Pair category",r=>+(r.size===2)],["Team category",r=>+(r.size>2)],
+ ...["Morning","Evening","Night","Unknown time"].map(t=>[t,r=>+(TOD(r.start)===t)]),...[0,1,3,4].map(i=>[DIFF[i]+" puzzle",r=>+(r.diff!=null&&dc(r.diff)===i)]),
+ ["Doubling the pieces",r=>Math.log2((r.p.actual||r.p.pieces)/500)],["Each doubling of attempts",r=>Math.log2(r.n)],["Each later puzzle in a row",r=>Math.min(r.warm,4)-1],["Longer break (per doubling)",r=>Math.log2(1+(r.brk||0))],["Doubling puzzles logged",r=>Math.log2(r.total)],["At an event",r=>+(r.place==="Event")]];
+function invert(M){const n=M.length,A=M.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let i=0;i<n;i++){const p=A[i][i];A[i]=A[i].map(x=>x/p);for(let k=0;k<n;k++)if(k!==i){const m=A[k][i];A[k]=A[k].map((x,j)=>x-m*A[i][j])}}return A.map(r=>r.slice(n))}
+function fit(rows,F){const X=rows.map(r=>[1,...F.map(f=>f[1](r))]),y=rows.map(r=>Math.log(r.seconds/r.median)),XtX=X[0].map((_,i)=>X[0].map((_,j)=>X.reduce((t,x)=>t+x[i]*x[j],0))),inv=invert(XtX.map((r,i)=>r.map((v,j)=>v+(i===j&&i?2:0)))),Xty=X[0].map((_,i)=>X.reduce((t,x,k)=>t+x[i]*y[k],0)),b=inv.map(r=>r.reduce((t,v,j)=>t+v*Xty[j],0));
+ return{b,inv,XtX,X,y,at:r=>b[0]+F.reduce((t,f,i)=>t+b[i+1]*f[1](r),0)}}
+function predict(v){
+ const all=mine(pw),rows=all.filter(r=>r.median&&(pt<0||r.c===pt));
+ const bar=`<div class="card row wrap">Train on <select id="pw">${["All",...PEOPLE].map(p=>`<option${p===pw?" selected":""}>${p}</option>`).join("")}</select><select id="pt">${["All group sizes",...CATS].map((c,i)=>`<option value="${i-1}"${i-1===pt?" selected":""}>${c}</option>`).join("")}</select></div>`;
+ const hook=()=>{$("#pw").onchange=e=>{pw=e.target.value;render()};$("#pt").onchange=e=>{pt=+e.target.value;render()}};
+ if(rows.length<3){v.innerHTML=bar+"<div class='card'>Needs at least 3 solves with MSP medians for this choice.</div>";return hook()}
+ const F=rows.length<20?[]:FEATS.filter(f=>{const x=rows.map(f[1]);return x.filter(q=>q!==0).length>=3&&x.filter(q=>q!==x[0]).length>0}),m=fit(rows,F);
+ const res=m.y.map((y,k)=>y-m.at(rows[k])),s2=res.reduce((t,e)=>t+e*e,0)/Math.max(1,rows.length-F.length-1);
+ const cov=i=>s2*m.inv[i].reduce((t,a,j)=>t+a*m.XtX[j].reduce((u,q,k)=>u+q*m.inv[k][i],0),0);
+ // leave-one-out: predict each solve from all the others
+ let e1=0,e0=0;rows.forEach((r,k)=>{const rest=rows.filter((_,i)=>i!==k);e1+=Math.abs(m.y[k]-fit(rest,F).at(r));e0+=Math.abs(m.y[k]-avg(rest.map(o=>Math.log(o.seconds/o.median))))});
+ const err=x=>((Math.exp(x/rows.length)-1)*100).toFixed(0)+"%";
+ const last=all[all.length-1],now={people:[pw==="All"?"Anne":pw],guests:0,size:Math.max(1,pt+1),start:"14:00",diff:1,p:{pieces:500},n:1,warm:1,brk:days(last.date,new Date().toLocaleDateString("en-CA")),total:all.length+1,place:"Home"};
+ const score=100/Math.exp(m.at(now));
+ v.innerHTML=bar+`${F.length?"":"<p><b>Simple average:</b> fewer than 20 solves for this choice, so teammates, time of day and other factors are not modelled.</p>"}<div class="grid">${card("Your score",score.toFixed(0),(pw==="All"?"Anne, ":"")+"500 pieces, first try; 100 = median performance")}${card("Typical model error",err(e1),"guessing your average: "+err(e0))}${card("Solves used",rows.length)}</div>
+ <form class="card" id="pf"><b>Predict a puzzle</b><p>The model predicts performance (MSP median ÷ your time) and shows it as a time. Grey effects could be zero.</p><div class="grid"><label>Pieces<input name="pieces" type="number" value="500"></label><label>MSP median for this group<input name="med" placeholder="blank = overall"></label><label>MSP times recorded<input name="cnt" type="number"></label><label>Hour started<select name="start"><option value="">–</option><option value="06:00">6 am</option><option value="07:00">7 am</option><option value="08:00">8 am</option><option value="09:00">9 am</option><option value="10:00">10 am</option><option value="11:00">11 am</option><option value="12:00">12 pm</option><option value="13:00">1 pm</option><option value="14:00" selected>2 pm</option><option value="15:00">3 pm</option><option value="16:00">4 pm</option><option value="17:00">5 pm</option><option value="18:00">6 pm</option><option value="19:00">7 pm</option><option value="20:00">8 pm</option><option value="21:00">9 pm</option><option value="22:00">10 pm</option><option value="23:00">11 pm</option><option value="00:00">12 am</option><option value="01:00">1 am</option><option value="02:00">2 am</option><option value="03:00">3 am</option><option value="04:00">4 am</option><option value="05:00">5 am</option></select></label><label>Attempt<input name="n" type="number" min="1" value="1"></label><label>Puzzle # in a row<input name="warm" type="number" min="1" value="1"></label><label>Guests<input name="guests" type="number" min="0" value="0"></label></div><p>${PEOPLE.map(p=>`<label><input type="checkbox" name="w" value="${p}"${p===(pw==="All"?"Anne":pw)?" checked":""}> ${p}</label>`).join(" ")}</p><div class="big" id="out"></div></form><div id="c"></div><div class="card" id="t"></div>`;
+ const run=()=>{const d=new FormData($("#pf")),people=d.getAll("w"),k=+d.get("cnt")||0,guests=+d.get("guests")||0,size=people.length+guests,pieces=+d.get("pieces")||500,overall=secs(MED[block(pieces)]?.[Math.min(size,3)-1])*pieces/block(pieces)||null,median=secs(d.get("med"))||overall;
+  if(!median)return $("#out").textContent="Enter the MSP median for this puzzle.";
+  const t=median*Math.exp(m.at({...now,people,guests,size,p:{pieces},start:d.get("start"),n:+d.get("n")||1,warm:+d.get("warm")||1,diff:overall&&k?1+(median/overall-1)*k/(k+10):null})),r=Math.exp(1.28*Math.sqrt(s2));
+  $("#out").innerHTML=hms(t)+`<br><small>likely ${hms(t/r)} to ${hms(t*r)} (roughly 8 in 10)</small>`};
+ hook();$("#pf").oninput=run;$("#pf").onsubmit=e=>e.preventDefault();run();
+ const pc=x=>(Math.exp(-x)-1)*100,eff=F.map((f,i)=>{const b=m.b[i+1],se=Math.sqrt(cov(i+1));return{l:f[0],e:pc(b),lo:pc(b+1.96*se),hi:pc(b-1.96*se)}}).sort((a,b)=>b.e-a.e);
+ FEATS.filter(f=>!F.includes(f)).forEach(f=>eff.push({l:f[0]+" (not enough data)",e:null,lo:0,hi:0}));
+ whisk($("#c"),"What moves your performance (whisker = uncertainty range)","Effect on performance in % (+ faster, − slower)",eff.map(x=>({l:x.l,e:x.e,w:x.e==null?null:[x.lo,x.hi],faded:x.lo<0&&x.hi>0})));
+ $("#t").innerHTML="<b>Recent solves vs the model</b><table><tr><th>Date<th>Puzzle<th>Predicted<th>Actual<th>Faster than predicted by (+ good)</tr>"+rows.slice(-10).reverse().map(r=>{const t=r.median*Math.exp(m.at(r));return"<tr><td>"+[r.date,r.p.name,hms(t),hms(r.seconds),pct((t/r.seconds-1)*100)].map(esc).join("<td>")}).join("")+"</table>"}
+const COMP=["Anne","Camilla","Shade","Sara"],ratio=s=>s.score?pct(s.score-100):"–";
+function history(){
+ const q=$("#lq").value.toLowerCase(),g=+$("#lg").value,w=$("#lw").value,z=$("#lp").value,a=$("#lf").value,b=$("#lt").value;
+ const list=solves().reverse().filter(s=>(g<0||s.c===g)&&(w==="All"||s.people.includes(w))&&(z==="All"||s.p.pieces==z)&&(!a||s.date>=a)&&(!b||s.date<=b)&&(s.p.name+" "+s.p.brand).toLowerCase().includes(q));
+ $("#history").innerHTML="<table class='dense'><tr><th>Photo<th>Date<th>Puzzle<th>Who<th>Brand<th>Pieces<th>Time<th>Comp team<th>PPM<th>PPPM<th>Performance ratio<th></tr>"+list.map(s=>`<tr><td>${/^(https:|data:image\/)/.test(s.p.photo)?`<img data-zoom="${esc(s.p.name+" · "+s.p.brand+" · "+s.p.actual+" pc")}" alt="" aria-label="${esc(s.p.name)}" src="${esc(s.p.photo)}">`:""}<td>${esc(s.date)}<td>${/^https:/.test(s.p.link)?`<a href="${esc(s.p.link)}" target="_blank" rel="noopener">${esc(s.p.name)}</a>`:esc(s.p.name)}<td>${esc([...s.people].sort().join(", ")+(s.guests?" +"+s.guests:""))}<td>${esc(s.p.brand)}<td>${s.p.actual}<td>${hms(s.seconds)}<td>${!s.guests&&s.people.length===4&&COMP.every(p=>s.people.includes(p))?"✓":""}<td>${s.ppm.toFixed(2)}<td>${s.size>1?(s.ppm/s.size).toFixed(2):"–"}<td>${ratio(s)}<td><button data-edit="${esc(s.id)}">Edit</button> <button data-del="${esc(s.id)}">✕</button>`).join("")+"</table>"}
+const field=n=>f.elements[n];
+function choose(p,edit){field("pid").value=p?p.id:"";$("#hits").innerHTML="";$("#find").value="";$("#new").hidden=!edit;
+ field("name").value=p?.name||"";field("brand").value=p?.brand||"";field("pieces").value=p?.pieces||"";field("link").value=p?.link||"";field("photo").value="";field("photourl").value=p?.photo?.startsWith("https:")?p.photo:"";
+ G.forEach(g=>{field(g+"_median").value=hms(p?.med[g]);field(g+"_count").value=p?.cnt[g]??""});f.querySelectorAll("[name=tag]").forEach(c=>c.checked=!!p?.tags.includes(c.value));
+ $("#picked").innerHTML=p?`Selected: <b>${esc(p.name)}</b> · ${esc(p.brand)} · ${p.pieces} pc <button type="button" id="editp">Edit puzzle details</button>`:edit?"<b>New puzzle</b>":"";
+ if(p)$("#editp").onclick=()=>$("#new").hidden=false}
+function search(){const q=$("#find").value.toLowerCase().trim();
+ $("#hits").innerHTML=!q?"":of("puzzle").filter(p=>(p.name+" "+p.brand).toLowerCase().includes(q)).slice(0,8).map(p=>`<button type="button" data-pick="${esc(p.id)}">${esc(p.name)} · ${esc(p.brand)} · ${p.pieces} pc</button>`).join("")||"<p>No match. Use + New puzzle.</p>"}
+function render(){
+ charts.forEach(c=>c.destroy());charts=[];
+ const opts=(id,list)=>{const el=$(id),was=el.value;el.innerHTML=list.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");if(list.some(x=>String(x[0])===was))el.value=was};
+ opts("#lg",[[-1,"All group sizes"],...CATS.map((c,i)=>[i,c])]);opts("#lw",["All",...PEOPLE].map(p=>[p,p==="All"?"All people":p]));opts("#lp",["All",...new Set(of("puzzle").map(p=>block(p.pieces)).sort((a,b)=>a-b))].map(x=>[x,x==="All"?"All pieces":x+" pieces"]));
+ $("#title").textContent=page==="Factors"?"What affects my speed":page;$("#tabs").innerHTML=PAGES.map(p=>`<button data-page="${p}" class="${p===page?"on":""}">${p}</button>`).join(" ");
+ $("#groups").innerHTML=CATS.map((c,i)=>`<button data-cat="${i}" class="${i===cat?"on":""}">${c}</button>`).join(" ");
+ const pc=$("#pc").value;$("#pc").innerHTML=["All",...new Set(of("puzzle").map(p=>block(p.pieces)).sort((a,b)=>a-b))].map(x=>`<option value="${x}">${x==="All"?"All pieces":x+" pieces"}</option>`).join("");$("#pc").value=pc||"All";
+ const log=page==="Log";$("#logpage").hidden=!log;$("#filters").hidden=log||page==="Predict";$("#view").hidden=log;$("#firstL").hidden=page==="Repeats";
+ const v=$("#view"),list=mine().filter(s=>inFilter(s)&&(page==="Repeats"||!$("#first").checked||s.n===1));
+ v.innerHTML="";
+ if(page==="Predict")predict(v);if(page==="Progress")progress(v,list);if(page==="Factors")factors(v,list);if(page==="Repeats")repeats(v);
+ if(log)history()}
+// click a column header: ascending, descending, then original order
+const key=c=>{const t=(c.dataset.sort??c.textContent).trim();if(!t||t==="–")return null;const h=t.match(/(\d+):(\d\d):(\d\d)/);if(h)return+h[1]*3600+ +h[2]*60+ +h[3];if(/^\d{4}-/.test(t))return t;const n=parseFloat(t.replace(/^▼\s*/,"-").replace(/^▲\s*/,"").replace(/^\+/,""));if(!isNaN(n))return n;const d=DIFF.findIndex(x=>t.startsWith(x));return d<0?t.toLowerCase():d};
+function sortTable(th){const t=th.closest("table"),i=th.cellIndex,rows=[...t.rows].slice(1);rows.forEach((r,k)=>r.dataset.k??=k);
+ const dir=t.dataset.col==i?(+t.dataset.dir===1?-1:0):1;t.dataset.col=i;t.dataset.dir=dir;if(!dir)delete t.dataset.col;
+ [...t.rows[0].cells].forEach(c=>c.textContent=c.textContent.replace(/ [↑↓]$/,""));if(dir)th.textContent+=dir>0?" ↑":" ↓";
+ rows.sort((a,b)=>{if(!dir)return a.dataset.k-b.dataset.k;const x=key(a.cells[i]||a),y=key(b.cells[i]||b);if(x==null||y==null)return(x==null)-(y==null);return(x<y?-1:x>y?1:0)*dir}).forEach(r=>r.parentNode.append(r))}
+document.addEventListener("click",e=>{const th=e.target.closest("th");if(th)return sortTable(th);const d=e.target.dataset;
+ if(d.page){page=d.page;render()}if(d.cat){cat=+d.cat;render()}if(d.del)del(d.del);
+ if(d.pick)choose(of("puzzle").find(p=>String(p.id)===d.pick));
+ if(d.edit){const s=of("solve").find(x=>String(x.id)===d.edit);editing=s.id;choose(of("puzzle").find(p=>p.id===s.pid));
+  ["date","guests","start","place","music","sorting","notes"].forEach(k=>field(k).value=k==="start"&&s.start?s.start.slice(0,2)+":00":s[k]??"");field("time").value=hms(s.seconds);f.querySelectorAll("[name=p]").forEach(c=>c.checked=s.people.includes(c.value));scrollTo(0,0)}});
+["#who","#pc","#from","#to","#first"].forEach(s=>$(s).onchange=render);$("#find").oninput=search;$("#newbtn").onclick=()=>choose(null,true);["#lq","#lg","#lw","#lp","#lf","#lt"].forEach(s=>$(s).oninput=history);
+f.onreset=()=>{editing=null;setTimeout(()=>{choose(null);field("date").value=new Date().toLocaleDateString("en-CA")})};
+const shrink=async file=>{const b=await createImageBitmap(file),c=document.createElement("canvas"),k=Math.min(1,480/Math.max(b.width,b.height));c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)};
+f.onsubmit=async e=>{e.preventDefault();
+ const fd=new FormData(f),d=Object.fromEntries(fd),people=fd.getAll("p"),seconds=secs(d.time),med=Object.fromEntries(G.map(g=>[g,secs(d[g+"_median"])]));
+ if(!seconds||Object.values(med).some(Number.isNaN))return alert("Write times as h:mm:ss, e.g. 0:17:10");
+ if(!people.length)return alert("Tick at least one person");
+ let pid=d.pid;const list=[],old=of("puzzle").find(p=>p.id===pid),before=of("solve").find(x=>x.id===editing);
+ if(!pid&&$("#new").hidden)return alert("Choose a puzzle or press + New puzzle");
+ if(!$("#new").hidden){const p=await readPuzzle(pid||uid());if(!p)return;pid=p.id;list.push(p)}
+ list.push({id:editing??uid(),kind:"solve",pid,date:d.date,start:d.start,seconds,people,guests:+d.guests||0,place:d.place,music:d.music,sorting:d.sorting,notes:d.notes,attempt:before?.attempt||null,streak:before?.streak||null});
+ if(await put(list))f.reset()};
+async function readPuzzle(id){const fd=new FormData(f),d=Object.fromEntries(fd),med=Object.fromEntries(G.map(g=>[g,secs(d[g+"_median"])]));
+ if(Object.values(med).some(Number.isNaN)){alert("Write medians as h:mm:ss");return}
+ if(!d.name.trim()||!+d.pieces){alert("A puzzle needs a name and piece count");return}
+ return{id,kind:"puzzle",name:d.name.trim(),brand:d.brand.trim(),pieces:+d.pieces,link:d.link,photo:d.photo.size?await shrink(d.photo):d.photourl||of("puzzle").find(p=>p.id===id)?.photo||"",med,cnt:Object.fromEntries(G.map(g=>[g,d[g+"_count"]===""?null:+d[g+"_count"]])),tags:fd.getAll("tag")}}
+$("#savep").onclick=async()=>{const p=await readPuzzle(field("pid").value||uid());if(p&&await put([p])){choose(of("puzzle").find(x=>x.id===p.id));$("#saved").textContent="Puzzle saved";setTimeout(()=>$("#saved").textContent="",3000)}};
+$("#new").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#savep").click()}};
+const HEAD=["Date","Start time","Puzzle name","Brand","Pieces","Time",...PEOPLE,"Guests","Where","Music","Sorting","Attempt #","In a row #","Notes","MSP link","Photo",...G.flatMap(g=>[g+" median",g+" count"]),...TAGS];
+$("#csv").onchange=async e=>{
+ const rows=(await e.target.files[0].text()).trim().split(/\r?\n/).map(l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,"").replace(/""/g,'"').trim()));
+ const head=rows.shift().map(h=>h.toLowerCase()),list=[],found=of("puzzle"),had=new Set(of("solve").map(s=>s.pid+s.date+s.seconds));let skipped=0;
+ rows.forEach(r=>{const g=(...n)=>{for(const h of n){const v=r[head.indexOf(h.toLowerCase())];if(v)return v}return""},yes=v=>!!v&&!/^(0|false|no)$/i.test(v);
+  const date=new Date(/^\d{4}-/.test(g("Date"))?g("Date")+"T12:00":g("Date")),seconds=secs(g("Time")),name=g("Puzzle name"),pieces=+g("Pieces"),people=PEOPLE.filter(p=>yes(g(p)));
+  if(isNaN(date)||!seconds||!name||!pieces||!people.length)return skipped++;
+  let p=found.find(x=>x.name===name&&x.brand===g("Brand")&&x.pieces===pieces);
+  if(!p){p={id:uid(),kind:"puzzle",name,brand:g("Brand"),pieces,link:g("MSP link"),photo:g("Photo"),med:Object.fromEntries(G.map(k=>[k,secs(g(k+" median"))])),cnt:Object.fromEntries(G.map(k=>[k,g(k+" count")===""?null:+g(k+" count")])),tags:TAGS.filter(t=>yes(g(t)))};found.push(p);list.push(p)}
+  const day=date.toLocaleDateString("en-CA");if(had.has(p.id+day+seconds))return skipped++;
+  list.push({id:uid(),kind:"solve",pid:p.id,date:day,seconds,people,start:short(g("Start time")),guests:+g("Guests")||0,place:/event/i.test(g("Where"))?"Event":"Home",music:g("Music"),sorting:g("Sorting"),attempt:+g("Attempt #")||null,streak:+g("In a row #")||null,notes:g("Notes")})});
+ if(list.length&&confirm("Import "+list.filter(x=>x.kind==="solve").length+" solves? Skipping "+skipped+"."))await put(list);else if(!list.length)alert("Nothing to import ("+skipped+" rows skipped)");e.target.value=""};
+$("#backup").onclick=()=>{const P=Object.fromEntries(of("puzzle").map(p=>[p.id,p]));
+ const rows=of("solve").map(s=>{const p=P[s.pid];return[s.date,s.start,p.name,p.brand,p.pieces,hms(s.seconds),...PEOPLE.map(x=>+s.people.includes(x)),s.guests,s.place,s.music,s.sorting,s.attempt,s.streak,s.notes,p.link,p.photo,...G.flatMap(g=>[hms(p.med[g]),p.cnt[g]]),...TAGS.map(t=>+p.tags.includes(t))]});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[HEAD,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/\s*\n\s*/g," ").replace(/"/g,'""')+'"').join(",")).join("\n")]));a.download="puzzle-backup.csv";a.click()};
+$("#tags").innerHTML=TAGS.map(t=>`<label><input type="checkbox" name="tag" value="${t}"> ${t}</label>`).join("");
+$("#people").innerHTML=PEOPLE.map(p=>`<label><input type="checkbox" name="p" value="${p}"> ${p}</label>`).join(" ");
+$("#who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");f.elements.date.value=new Date().toLocaleDateString("en-CA");
+function show(ok){$("#app").hidden=!ok;$("#login").hidden=ok;if(ok)load()}
+$("#login").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));if(error)return $("#loginmsg").textContent=error.message;$("#loginmsg").textContent="";show(true)};
+if(db)db.auth.getSession().then(({data})=>show(!!data.session));else $("#msg").parentNode.parentNode.parentNode.insertAdjacentHTML("afterbegin","<p style=padding:20px>Add your Supabase project URL and publishable key in index.html.</p>");
+document.addEventListener("click",e=>{const z=e.target.closest("#zoom");if(z)return z.remove();const t=e.target.dataset.zoom;if(!t)return;
+ const d=document.createElement("div");d.id="zoom";d.innerHTML=`<img src="${esc(e.target.src)}" alt=""><b>${esc(t)}</b><small>Tap to close</small>`;document.body.append(d)});
+</script></body></html>
